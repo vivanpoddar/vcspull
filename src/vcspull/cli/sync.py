@@ -1496,7 +1496,7 @@ def sync(
             sys.stderr.write("\nInterrupted by user.\n")
             sys.stderr.flush()
             if log_file_path is not None:
-                sys.stderr.write(f"Full debug log: {log_file_path}\n")
+                sys.stderr.write(f"Full debug log: {PrivatePath(log_file_path)}\n")
                 sys.stderr.flush()
         # Python ``atexit`` and ``finally`` do NOT run once
         # ``_exit_on_sigint`` terminates via ``SIG_DFL`` at the C level, so
@@ -1818,7 +1818,7 @@ def _sync_impl(
             if log_file_path is not None:
                 formatter.emit_text(
                     f"{colors.info('→')} Full debug log: "
-                    f"{colors.muted(str(log_file_path))}",
+                    f"{colors.muted(str(PrivatePath(log_file_path)))}",
                 )
             formatter.finalize()
         except (OSError, ValueError):
@@ -1841,7 +1841,8 @@ def _sync_impl(
     # user has a single post-mortem trail regardless of the failure mode.
     if summary.get("failed", 0) > 0 and log_file_path is not None:
         formatter.emit_text(
-            f"{colors.info('→')} Full debug log: {colors.muted(str(log_file_path))}",
+            f"{colors.info('→')} Full debug log: "
+            f"{colors.muted(str(PrivatePath(log_file_path)))}",
         )
 
     if exit_on_error and (unmatched_count > 0 or summary.get("failed", 0) > 0):
@@ -2145,7 +2146,7 @@ def _run_sync_loop(
                 if outcome.status == "timed_out" and log_file_path is not None:
                     formatter.emit_text(
                         f"{colors.info('→')} Full debug log: "
-                        f"{colors.muted(str(log_file_path))}",
+                        f"{colors.muted(str(PrivatePath(log_file_path)))}",
                     )
                 formatter.finalize()
                 if parser is not None:

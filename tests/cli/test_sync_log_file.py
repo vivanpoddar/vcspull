@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import pathlib
 import typing as t
@@ -157,3 +158,26 @@ def test_default_debug_log_path_encodes_distinct_invocations(
     assert first != second
     assert first.name.startswith("debug-20260424")
     assert second.name.startswith("debug-20260424")
+
+
+def test_sync_failure_contracts_home_in_debug_log_path(
+    tmp_path: pathlib.Path,
+    capsys: pytest.CaptureFixture[str],
+    user_path: pathlib.Path,
+    config_path: pathlib.Path,
+) -> None:
+    """``Full debug log:`` shows a log file under ``$HOME`` as ``~/...``."""
+    from vcspull.cli import cli
+
+    missing_remote = tmp_path / "missing-remote"
+    (config_path / ".vcspull.yaml").write_text(
+        f"~/ws/:\n  demo: git+file://{missing_remote}\n",
+        encoding="utf-8",
+    )
+
+    with contextlib.suppress(SystemExit):
+        cli(["sync", "--log-file", "~/sync-debug.log", "--color", "never", "demo"])
+
+    out = capsys.readouterr().out
+    assert "Full debug log: ~/sync-debug.log" in out
+    assert str(user_path / "sync-debug.log") not in out

@@ -38,6 +38,13 @@ $ uvx --from 'vcspull' --prerelease allow vcspull
 _Notes on upcoming releases will be added here_
 <!-- END PLACEHOLDER - ADD NEW CHANGELOG ENTRIES BELOW THIS LINE -->
 
+### Fixes
+
+#### `Full debug log:` contracts `$HOME` to `~` (#608)
+
+{ref}`cli-sync` prints the `Full debug log:` path with the home directory
+contracted to `~`, as it already does for repository and workspace paths.
+
 ## vcspull v1.74.0 (2026-12-06)
 
 vcspull v1.74.0 replaces interactive project trust prompts and `vcspull trust`
